@@ -1,0 +1,23 @@
+{
+  ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+  ".gitignore": "6e96bdbe61a7be739737844af16fc71b1d933f32d7271fcafa2569748ef7a1d3",
+  "BOUNDARIES.md": "1096926349f1ba265c96dbff04f07eb531747edd6767c3fc9cb5ec76823b6460",
+  "COMMANDS.md": "d2fff66ff33c55870421e06fad430cb276bd3c64c9a8f7775609d988bf9f675e",
+  "COMPARISON.md": "4a7428243c0af83278273adede03a85a48d7b0984041f59485e25517a1254508",
+  "LICENSE": "d52cf027ae8a187942a6bf666797b3d8e1dcc88010fd1ac1cf6ab17ba703553f",
+  "QUICKSTART.zh-CN.md": "18f1c64c7b674ed1f66cf2a3cd70a61c2254d1d3f95985fcc8942e0daf07de0b",
+  "README.md": "8d1dcebf520d378bc3651a3484a722fce21e98d1c872bca9863bd1bff1f1f330",
+  "RELEASE_NOTES.md": "354614f428fb9756e6509b4904d5812ec6b2810331a402eae0a95949b6833700",
+  "START-HERE.zh-CN.md": "ee5e1496cca642ae0808ee5fd8eb6bf9c744ac5b4963d58850dd9896fc26e31e",
+  "eureka_sampling/__init__.py": "13dfaa17b06b7efa75e01abca409e1ee05976fad4b79525d8c1982d1281b0579",
+  "eureka_sampling/__main__.py": "599b0fb4e8a7fca21a5af83bd92d6216bd144076a7d75e8c12f02e036b4ccc3a",
+  "eureka_sampling/core.py": "d544dd7734cd97e661cecf042e06685efbc31bd9a61eef1b3c70adc93b429da8",
+  "examples/build_lab.py": "65c20987d3ce770bfc5fb1a7d3942a3d6d45ed59b033b4e047ea62584ad22c62",
+  "examples/clock-plan.json": "998954e77b0363ab79f83fb9f80829f30d5ccdf3bcffa454597f5499c9e8a6eb",
+  "examples/counterexample.css": "13794359632c0503fd213588c0d9148cae860603428e5f192fd463302dfc7900",
+  "examples/counterexample.js": "9955ed9236bada88c970099e7730b6ae269d8c785bcda979cb831c20f2d7c670",
+  "lab/index.html": "1ce029cb946763f1892ee936bbb8bd1ff32bd303b122c6fd0ceaa0e45a68b4c9",
+  "tests/test_portable.py": "bc06c8b6d5af396f7d742db22bb6576730ea794fe87c7294d22974b7364fd5b2",
+  "tests/test_workflow.py": "3d1c15401af9f98ed249a2fdf8c844f3b85f5a93c67b0745ef917b941010d5f0",
+  "tools/portable.py": "fc6ededf24f96ab5adbfed3901cc33b12d7b6ffbc80e7d1f4d7f33ea135fbb50"
+}

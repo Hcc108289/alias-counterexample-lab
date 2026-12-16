@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mVXtkja62ojJcAmedzC2riadjHhbzal5y4McIPLXxnA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>两只钟，为什么会听成一个频率？｜Alias Counterexample Lab</title>
+<style>:root{color-scheme:light;--paper:#f2eee3;--sheet:#fffdf7;--ink:#182321;--quiet:#465550;--edge:#a6aaa0;--accent:#21594f;--accent-dark:#17443d;--tint:#e6f0e7;--rust:#873321;--rose:#faeade;--gold:#c29a5e;--serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",SimSun,serif;--plain:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-family:var(--plain);font-size:16px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:1rem;line-height:1.65}
+a{color:var(--accent-dark);font-weight:650;text-underline-offset:.23em}
+a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible+span{outline:3px solid #146a52;outline-offset:4px}
+html{scroll-padding-top:1rem}
+main,.mast-inner,.foot-inner{width:min(calc(100% - 2rem),66rem);margin-inline:auto}
+.mast{background:var(--ink);border-bottom:4px solid var(--gold);color:#fff9e8}
+.mast-inner{display:flex;gap:.7rem;justify-content:space-between;align-items:center;padding:.72rem 0}
+.wordmark{font-family:var(--serif);font-weight:750;font-size:.97rem;letter-spacing:.02em}
+.eyebrow,.ficha,.micro{font-family:var(--mono);font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.mast .eyebrow{text-align:right;color:#e4c391}
+.hero{padding:clamp(1rem,3vw,2.55rem) 0 clamp(.9rem,1.7vw,1.5rem)}
+.hero .ficha{color:var(--rust);display:flex;gap:.6rem;align-items:center;margin:0 0 .4rem}
+.hero .ficha::before{content:"";width:1.6rem;height:2px;background:currentColor}
+h1,h2,h3,p{margin-block:0}
+h1{font-family:var(--serif);font-size:clamp(2.15rem,5.4vw,3.95rem);line-height:1.13;letter-spacing:-.045em;font-weight:850;margin-bottom:.55rem;max-width:20ch}
+h2{font-family:var(--serif);font-size:clamp(1.33rem,2.5vw,1.8rem);line-height:1.3;letter-spacing:-.035em}
+h3{font-family:var(--serif);font-size:1rem}
+.lead{max-width:43rem;color:var(--quiet);font-size:clamp(.92rem,2.1vw,1.06rem)}
+.board{background:var(--sheet);border:1px solid var(--edge);border-radius:.95rem;overflow:hidden;box-shadow:0 6px 20px #1b272011}
+.controls{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--edge);padding:.82rem clamp(.8rem,2.2vw,1.35rem);background:#f8f5ea}
+.controls label{display:flex;gap:.55rem;align-items:center;font-weight:750}
+select{background:var(--sheet);color:var(--ink);font:inherit;font-weight:750;min-height:2.65rem;border:1px solid var(--quiet);border-radius:.47rem;padding:.25rem .5rem}
+.controls p{color:var(--quiet);font-size:.81rem}
+.results,.witness{padding:clamp(.8rem,2.2vw,1.35rem)}
+.results{border-bottom:1px solid var(--edge)}
+.results fieldset{padding:0;margin:0;border:0;min-width:0}
+.results legend{width:100%;padding:0;margin:0 0 .55rem;color:var(--quiet);font-size:.83rem}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.pick{position:relative;display:block;min-width:0;cursor:pointer}
+.pick input{position:absolute;inline-size:1px;block-size:1px;opacity:0;pointer-events:none}
+.metric{display:block;height:100%;padding:.75rem 1rem;border:2px solid #bec4b9;border-radius:.68rem;background:var(--sheet)}
+.pick input:checked+span{color:var(--accent-dark);border-color:var(--accent-dark);background:var(--tint)}
+.metric .method{display:block;font-weight:750;line-height:1.35;font-size:clamp(.9rem,2.0vw,1.06rem)}
+.metric strong{display:block;font-size:clamp(1.4rem,4.6vw,2.46rem);line-height:1.16;font-family:var(--mono);letter-spacing:-.065em;margin:.25rem 0 .15rem;overflow-wrap:anywhere}
+.metric small{display:block;color:var(--quiet);font-size:clamp(.77rem,1.8vw,.89rem);line-height:1.55}
+.metric .cap-end{font-weight:740}
+#comparison{font-size:.89rem;font-weight:680;margin-top:.65rem;color:var(--accent-dark);min-height:1.45rem}
+.witness h2{margin-bottom:.44rem}
+.witness .ficha{color:var(--rust);font-size:.72rem;margin-bottom:.15rem}
+#reason{font-weight:680;color:var(--quiet);margin:.5rem 0 0}
+.samples{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed;font-size:clamp(.8rem,1.8vw,.92rem)}
+.samples caption{text-align:start;font-weight:710;margin-bottom:.28rem;color:var(--quiet)}
+.samples th,.samples td{text-align:start;vertical-align:top;overflow-wrap:anywhere;padding:.32rem .45rem;border-bottom:1px solid #bec4b9}
+.samples th{font-weight:700}
+.samples th:first-child{width:27%}
+.samples thead{background:#f4efe2}
+.samples .same{color:var(--rust);font-weight:750}
+.samples .num{font-family:var(--mono);font-weight:700}
+.inspect{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.75rem;font-size:.85rem}
+details{margin:1rem 0;border-top:1px solid var(--edge);padding:.65rem .1rem}
+details summary{font-weight:700;color:var(--accent-dark);cursor:pointer}
+details p{max-width:49rem;color:var(--quiet);margin:.48rem 0 0;font-size:.91rem}
+pre{overflow:auto;max-width:100%;border-radius:.4rem;background:#e9e8de;padding:.55rem .7rem;font-size:.84rem}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+.below{margin:1.1rem 0 1.55rem}
+.note{padding:.6rem .8rem;color:var(--ink);background:var(--rose);border-left:3px solid var(--rust);font-size:.88rem}
+.foot-inner{border-top:1px solid var(--edge);padding:.65rem 0 1rem;color:var(--quiet);font-size:.77rem}
+[hidden]{display:none!important}
+@media(max-width:39rem){main,.mast-inner,.foot-inner{width:calc(100% - 1.35rem)}.metrics{gap:.45rem}.metric{padding:.6rem .52rem}.samples th,.samples td{padding:.27rem .26rem}.hero{padding-top:1.16rem}}
+@media(max-width:21rem){.controls{align-items:start;flex-direction:column;gap:.3rem}.mast .eyebrow{font-size:.65rem}}
+@media(prefers-reduced-motion:no-preference){.metric{transition:border-color .13s,background-color .13s}}
+@media print{.mast{background:white;color:var(--ink);border-color:var(--ink)}.mast .eyebrow{color:var(--ink)}.board{box-shadow:none}.inspect,.controls{display:none}}
+</style></head><body>
+<header class="mast"><div class="mast-inner"><span class="wordmark">双钟实验室</span><span class="eyebrow">EUREKA　/　01</span></div></header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <p class="ficha">信号实验 · 反例 01</p>
+    <h1 id="title">两只钟，为什么会听成一个频率？</h1>
+    <p class="lead">用两只钟去取样。只改每秒最多能取多少次，看选择采样率的两种办法，在哪个整数频率第一次分不出来。</p>
+  </section>
+  <section class="board" aria-label="调整预算并对照结果">
+    <div class="controls"><label for="budget">总速率上限 <select id="budget" disabled><option value="cap12" selected>12 次/秒</option><option value="cap11">11 次/秒</option><option value="cap5">5 次/秒</option></select></label><p id="coverage">完整检查 14 组合法组合。</p><p>只选两只不同的钟，每只 2–7 次/秒</p></div>
+    <div class="results">
+       <fieldset><legend>可保证逐个区分的频率，从 0 Hz 起。选一张卡片核对反例。</legend><div class="metrics">
+       <label class="pick"><input name="method" type="radio" id="lcm-pick" disabled checked><span class="metric">
+          <span class="method">按共同周期选</span>
+          <strong id="lcm-range">0–5 Hz</strong>
+          <small><span id="lcm-rates">5 + 7</span> 次/秒；合计 <span id="lcm-sum">12</span></small>
+          <small>LCM <span id="lcm-lcm">35</span> · <span id="lcm-pairs">18</span> 个碰撞对</small>
+        </span></label><label class="pick"><input name="method" type="radio" id="prefix-pick" disabled><span class="metric">
+          <span class="method">选最长可分前缀</span>
+          <strong id="prefix-range">0–8 Hz</strong>
+          <small><span id="prefix-rates">4 + 7</span> 次/秒；合计 <span id="prefix-sum">11</span></small>
+          <small>LCM <span id="prefix-lcm">28</span> · <span id="prefix-pairs">18</span> 个碰撞对</small>
+        </span></label>
+       </div></fieldset>
+       <p id="comparison" role="status">按可分前缀选多覆盖 3 个整数频率；0–24 Hz 内碰撞对并没有减少。</p>
+    </div>
+    <section class="witness" aria-labelledby="collision-title">
+      <p class="ficha" id="selection" aria-live="polite">按共同周期的证据</p>
+      <div id="collision">
+        <h2 id="collision-title">1 Hz 和 6 Hz，竟在两路上都一样</h2>
+        <table class="samples">
+          <caption>每个频率对采样率取余，再折到 0 与采样率一半之间。</caption>
+          <thead><tr><th scope="col">采样钟</th><th scope="col" id="frequency-a">1 Hz</th><th scope="col" id="frequency-b">6 Hz</th></tr></thead>
+          <tbody><tr><th scope="row" id="rate-0">5 次/秒</th><td class="num" id="low-0">1 → 1</td><td class="num same" id="high-0">1 → 1</td></tr>
+<tr><th scope="row" id="rate-1">7 次/秒</th><td class="num" id="low-1">1 → 1</td><td class="num same" id="high-1">6 → 1</td></tr></tbody>
+        </table>
+        <p id="earliest">这是第一个出现的重复指纹（1，1）。之后也可能还有本来可区分的频率。</p>
+      </div>
+      <p id="no-collision" hidden>在已检查范围内没有遇到重复指纹；不能据此断言范围之外也可区分。</p>
+      <div class="inspect">
+        <a download="clock-plan.json" href="data:application/json;base64,ewogICJzY2hlbWEiOiAiZXVyZWthLnBsYW4udjEiLAogICJzZWVkIjogNDcsCiAgImNhc2VzIjogWwogICAgeyJpZCI6ImNhcDEyIiwic3BsaXQiOiJkZXYiLCJyYXRlcyI6WzIsMyw0LDUsNiw3XSwiY2hvb3NlIjoyLCJyYXRlX2J1ZGdldCI6MTIsIlUiOjI0LCJtYXhfd29yayI6MTAwMH0sCiAgICB7ImlkIjoiY2FwMTEiLCJzcGxpdCI6ImRldiIsInJhdGVzIjpbMiwzLDQsNSw2LDddLCJjaG9vc2UiOjIsInJhdGVfYnVkZ2V0IjoxMSwiVSI6MjQsIm1heF93b3JrIjoxMDAwfSwKICAgIHsiaWQiOiJjYXA1Iiwic3BsaXQiOiJkZXYiLCJyYXRlcyI6WzIsMyw0LDUsNiw3XSwiY2hvb3NlIjoyLCJyYXRlX2J1ZGdldCI6NSwiVSI6MjQsIm1heF93b3JrIjoxMDAwfSwKICAgIHsiaWQiOiJwdWJsaWMtY2hlY2siLCJzcGxpdCI6ImhvbGRvdXQiLCJyYXRlcyI6WzIsM10sImNob29zZSI6MiwicmF0ZV9idWRnZXQiOjUsIlUiOjgsIm1heF93b3JrIjoxMDB9CiAgXQp9Cg==">原始计划</a>
+        <a download="development-result.json" href="data:application/json;base64,eyJjYXNlcyI6W3siYmVzdF9sY21fdGllZF9vcHRpb24iOnsiY29sbGlzaW9uX3BhaXJzIjoxOCwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoxLCJzaWduYXR1cmUiOlsxLDFdLCJ1cHBlciI6Nn0sImxjbSI6MzUsInJhdGVzIjpbNSw3XSwidGVzdGVkX3VwcGVyIjoyNCwidW5pcXVlX3ByZWZpeF9tYXgiOjV9LCJjb21tb25fcmF0ZXNfZXhhbWluZWRfc2hhMjU2IjoiODk0MDY1YWFlN2FlMzg1MTVjYTFmODE5YjM1ZGU1MDAxNzE5M2Y4NGZhY2NhMDNkOGU5YzdhY2I2Nzc2YTJjMCIsImNvbXBhcmlzb24iOiJTVFJJQ1RfUFJFRklYX0dBSU5fT05fQk9VTkRFRF9DQVNFIiwiY29tcGxldGUiOnRydWUsImV4YW1pbmVkX2NvdW50IjoxNCwiaWQiOiJjYXAxMiIsImxlZ2FsX2NvdW50IjoxNCwibWF4X2xjbSI6eyJjb2xsaXNpb25fcGFpcnMiOjE4LCJmaXJzdF9jb2xsaXNpb24iOnsibG93ZXIiOjEsInNpZ25hdHVyZSI6WzEsMV0sInVwcGVyIjo2fSwibGNtIjozNSwicmF0ZXMiOls1LDddLCJ0ZXN0ZWRfdXBwZXIiOjI0LCJ1bmlxdWVfcHJlZml4X21heCI6NX0sIm1heF9wcmVmaXgiOnsiY29sbGlzaW9uX3BhaXJzIjoxOCwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjo1LCJzaWduYXR1cmUiOlsxLDJdLCJ1cHBlciI6OX0sImxjbSI6MjgsInJhdGVzIjpbNCw3XSwidGVzdGVkX3VwcGVyIjoyNCwidW5pcXVlX3ByZWZpeF9tYXgiOjh9LCJwcmVmaXhfZ2Fpbl92c19iZXN0X2xjbV90aWUiOjMsInByZWZpeF9nYWluX3ZzX2xleF9sY20iOjMsInNoYXJlZF9zaWduYXR1cmVfY2VsbHMiOjcwMCwic3BsaXQiOiJkZXYiLCJzdGF0dXMiOiJDT01QTEVURSIsIndvcmtfbGltaXQiOjEwMDB9LHsiYmVzdF9sY21fdGllZF9vcHRpb24iOnsiY29sbGlzaW9uX3BhaXJzIjoxOSwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoyLCJzaWduYXR1cmUiOlsyLDJdLCJ1cHBlciI6OH0sImxjbSI6MzAsInJhdGVzIjpbNSw2XSwidGVzdGVkX3VwcGVyIjoyNCwidW5pcXVlX3ByZWZpeF9tYXgiOjd9LCJjb21tb25fcmF0ZXNfZXhhbWluZWRfc2hhMjU2IjoiYTNiMWMxMzUyYmU5ZTkxMjJhNTU1N2E5NjVhNzY4ZDRmY2M2ZTIyNzlkNTMzMzhkYjExZTNlMzdlMThkYzJhMCIsImNvbXBhcmlzb24iOiJTVFJJQ1RfUFJFRklYX0dBSU5fT05fQk9VTkRFRF9DQVNFIiwiY29tcGxldGUiOnRydWUsImV4YW1pbmVkX2NvdW50IjoxMywiaWQiOiJjYXAxMSIsImxlZ2FsX2NvdW50IjoxMywibWF4X2xjbSI6eyJjb2xsaXNpb25fcGFpcnMiOjE5LCJmaXJzdF9jb2xsaXNpb24iOnsibG93ZXIiOjIsInNpZ25hdHVyZSI6WzIsMl0sInVwcGVyIjo4fSwibGNtIjozMCwicmF0ZXMiOls1LDZdLCJ0ZXN0ZWRfdXBwZXIiOjI0LCJ1bmlxdWVfcHJlZml4X21heCI6N30sIm1heF9wcmVmaXgiOnsiY29sbGlzaW9uX3BhaXJzIjoxOCwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjo1LCJzaWduYXR1cmUiOlsxLDJdLCJ1cHBlciI6OX0sImxjbSI6MjgsInJhdGVzIjpbNCw3XSwidGVzdGVkX3VwcGVyIjoyNCwidW5pcXVlX3ByZWZpeF9tYXgiOjh9LCJwcmVmaXhfZ2Fpbl92c19iZXN0X2xjbV90aWUiOjEsInByZWZpeF9nYWluX3ZzX2xleF9sY20iOjEsInNoYXJlZF9zaWduYXR1cmVfY2VsbHMiOjY1MCwic3BsaXQiOiJkZXYiLCJzdGF0dXMiOiJDT01QTEVURSIsIndvcmtfbGltaXQiOjEwMDB9LHsiYmVzdF9sY21fdGllZF9vcHRpb24iOnsiY29sbGlzaW9uX3BhaXJzIjo3MiwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoyLCJzaWduYXR1cmUiOlswLDFdLCJ1cHBlciI6NH0sImxjbSI6NiwicmF0ZXMiOlsyLDNdLCJ0ZXN0ZWRfdXBwZXIiOjI0LCJ1bmlxdWVfcHJlZml4X21heCI6M30sImNvbW1vbl9yYXRlc19leGFtaW5lZF9zaGEyNTYiOiI5YjMzYTM3NDIyNDQxMzcwMmUzZjczMGVlMWFhZjYxMjg2NTJlYTE2OTQ5ZWJjZjA3ZGRjMDAzNzgwNDljZjllIiwiY29tcGFyaXNvbiI6Ik5PX1NUUklDVF9QUkVGSVhfR0FJTiIsImNvbXBsZXRlIjp0cnVlLCJleGFtaW5lZF9jb3VudCI6MSwiaWQiOiJjYXA1IiwibGVnYWxfY291bnQiOjEsIm1heF9sY20iOnsiY29sbGlzaW9uX3BhaXJzIjo3MiwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoyLCJzaWduYXR1cmUiOlswLDFdLCJ1cHBlciI6NH0sImxjbSI6NiwicmF0ZXMiOlsyLDNdLCJ0ZXN0ZWRfdXBwZXIiOjI0LCJ1bmlxdWVfcHJlZml4X21heCI6M30sIm1heF9wcmVmaXgiOnsiY29sbGlzaW9uX3BhaXJzIjo3MiwiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoyLCJzaWduYXR1cmUiOlswLDFdLCJ1cHBlciI6NH0sImxjbSI6NiwicmF0ZXMiOlsyLDNdLCJ0ZXN0ZWRfdXBwZXIiOjI0LCJ1bmlxdWVfcHJlZml4X21heCI6M30sInByZWZpeF9nYWluX3ZzX2Jlc3RfbGNtX3RpZSI6MCwicHJlZml4X2dhaW5fdnNfbGV4X2xjbSI6MCwic2hhcmVkX3NpZ25hdHVyZV9jZWxscyI6NTAsInNwbGl0IjoiZGV2Iiwic3RhdHVzIjoiQ09NUExFVEUiLCJ3b3JrX2xpbWl0IjoxMDAwfV0sInBsYW5fc2hhMjU2IjoiOTk4OTU0ZTc3YjAzNjNhYjc5ZjgzZmI5ZjgwODI5ZjMwZDVjY2RmM2JjZmZhNDU0NTk3ZjU0OTljOWU4YTZlYiIsInNjaGVtYSI6ImV1cmVrYS5jb21wYXJpc29uLnYxIiwic2NvcGUiOiJGSU5JVEVfU1lOVEhFVElDX1BST0JFX05PVF9ORVdfRElTQ09WRVJZIiwic3BsaXQiOiJkZXYiLCJzdGF0dXMiOiJDT01QTEVURSIsIndvcmtfYWNjb3VudGluZyI6InNoYXJlZCBzaWduYXR1cmUgY2VsbHMsIG5vdCBlcXVpdmFsZW50IGVuZC10by1lbmQgY29zdHMifQo=">完整比较结果</a>
+        <a download="visible-holdout-result.json" href="data:application/json;base64,eyJjYXNlcyI6W3siYmVzdF9sY21fdGllZF9vcHRpb24iOnsiY29sbGlzaW9uX3BhaXJzIjo3LCJmaXJzdF9jb2xsaXNpb24iOnsibG93ZXIiOjIsInNpZ25hdHVyZSI6WzAsMV0sInVwcGVyIjo0fSwibGNtIjo2LCJyYXRlcyI6WzIsM10sInRlc3RlZF91cHBlciI6OCwidW5pcXVlX3ByZWZpeF9tYXgiOjN9LCJjb21tb25fcmF0ZXNfZXhhbWluZWRfc2hhMjU2IjoiOWIzM2EzNzQyMjQ0MTM3MDJlM2Y3MzBlZTFhYWY2MTI4NjUyZWExNjk0OWViY2YwN2RkYzAwMzc4MDQ5Y2Y5ZSIsImNvbXBhcmlzb24iOiJOT19TVFJJQ1RfUFJFRklYX0dBSU4iLCJjb21wbGV0ZSI6dHJ1ZSwiZXhhbWluZWRfY291bnQiOjEsImlkIjoicHVibGljLWNoZWNrIiwibGVnYWxfY291bnQiOjEsIm1heF9sY20iOnsiY29sbGlzaW9uX3BhaXJzIjo3LCJmaXJzdF9jb2xsaXNpb24iOnsibG93ZXIiOjIsInNpZ25hdHVyZSI6WzAsMV0sInVwcGVyIjo0fSwibGNtIjo2LCJyYXRlcyI6WzIsM10sInRlc3RlZF91cHBlciI6OCwidW5pcXVlX3ByZWZpeF9tYXgiOjN9LCJtYXhfcHJlZml4Ijp7ImNvbGxpc2lvbl9wYWlycyI6NywiZmlyc3RfY29sbGlzaW9uIjp7Imxvd2VyIjoyLCJzaWduYXR1cmUiOlswLDFdLCJ1cHBlciI6NH0sImxjbSI6NiwicmF0ZXMiOlsyLDNdLCJ0ZXN0ZWRfdXBwZXIiOjgsInVuaXF1ZV9wcmVmaXhfbWF4IjozfSwicHJlZml4X2dhaW5fdnNfYmVzdF9sY21fdGllIjowLCJwcmVmaXhfZ2Fpbl92c19sZXhfbGNtIjowLCJzaGFyZWRfc2lnbmF0dXJlX2NlbGxzIjoxOCwic3BsaXQiOiJob2xkb3V0Iiwic3RhdHVzIjoiQ09NUExFVEUiLCJ3b3JrX2xpbWl0IjoxMDB9XSwicGxhbl9zaGEyNTYiOiI5OTg5NTRlNzdiMDM2M2FiNzlmODNmYjlmODA4MjlmMzBkNWNjZGYzYmNmZmE0NTQ1OTdmNTQ5OWM5ZThhNmViIiwic2NoZW1hIjoiZXVyZWthLmNvbXBhcmlzb24udjEiLCJzY29wZSI6IkZJTklURV9TWU5USEVUSUNfUFJPQkVfTk9UX05FV19ESVNDT1ZFUlkiLCJzcGxpdCI6ImhvbGRvdXQiLCJzdGF0dXMiOiJDT01QTEVURSIsIndvcmtfYWNjb3VudGluZyI6InNoYXJlZCBzaWduYXR1cmUgY2VsbHMsIG5vdCBlcXVpdmFsZW50IGVuZC10by1lbmQgY29zdHMifQo=">无改善对照</a>
+      </div>
+      <noscript><p class="note">当前不运行脚本，仅显示预算 12 的首个反例；下载仍可用。另一方案用 4、7 两只钟，首个重复是 5 与 9 Hz，指纹（1，2）。</p></noscript>
+    </section>
+  </section>
+  <section class="below" aria-label="实验假设和复算">
+    <details><summary>为什么共同周期大还会先撞？</summary><p>在第 n 个均匀采样时刻，频率 f 的同相余弦取 cos(2πfn/r)。加上采样率 r 的整数倍不变，变号也不变。r=7 时，6 和 −1 的余数等价，两者的余弦和 1 相同。不同采样钟可以各自因为不同理由折出相同值。</p><p>0–24 Hz 的碰撞对计数是所有指纹相同的不同频率组合；第一个重复决定可分前缀。两个目标不是一回事。最大 LCM 不是成熟精确方法的替身：这里的最长前缀方法就是按所选目标做完整穷举，没有比它更准的主张。</p></details>
+    <details><summary>在终端复算这一张卡</summary><p id="work">700 个签名单元；仅为预定义计量，不是运行时间。</p><pre><code id="probe-command">python -B -m eureka_sampling probe 24 5 7</code></pre><p>命令在解压目录中运行。完整计划与公开无改善对照可用 <code>lock → search → verify</code> 复算；允许修改范围和预算，但只能在计划声明的有限范围内下结论。</p></details>
+    <p class="note">只针对同相（零初相）、整数频率、无噪声的均匀余弦采样。不恢复未知相位、非整数频率或真实仪器中的信号。</p>
+  </section>
+</main>
+<footer class="foot-inner">Alias Counterexample Lab · 预先计算的离线合成实验 · 非实验室测量 · 不联网</footer>
+<script type="application/json" id="observations">{"cap11":{"arms":{"lcm":{"collision_pairs":19,"cost":11,"first_collision":{"lower":2,"signature":[2,2],"upper":8},"lcm":30,"rates":[5,6],"tested_upper":24,"unique_prefix_max":7},"prefix":{"collision_pairs":18,"cost":11,"first_collision":{"lower":5,"signature":[1,2],"upper":9},"lcm":28,"rates":[4,7],"tested_upper":24,"unique_prefix_max":8}},"gain":1,"legal_count":13,"ties_gain":1,"work":650},"cap12":{"arms":{"lcm":{"collision_pairs":18,"cost":12,"first_collision":{"lower":1,"signature":[1,1],"upper":6},"lcm":35,"rates":[5,7],"tested_upper":24,"unique_prefix_max":5},"prefix":{"collision_pairs":18,"cost":11,"first_collision":{"lower":5,"signature":[1,2],"upper":9},"lcm":28,"rates":[4,7],"tested_upper":24,"unique_prefix_max":8}},"gain":3,"legal_count":14,"ties_gain":3,"work":700},"cap5":{"arms":{"lcm":{"collision_pairs":72,"cost":5,"first_collision":{"lower":2,"signature":[0,1],"upper":4},"lcm":6,"rates":[2,3],"tested_upper":24,"unique_prefix_max":3},"prefix":{"collision_pairs":72,"cost":5,"first_collision":{"lower":2,"signature":[0,1],"upper":4},"lcm":6,"rates":[2,3],"tested_upper":24,"unique_prefix_max":3}},"gain":0,"legal_count":1,"ties_gain":0,"work":50}}</script>
+<script>(() => {
+  'use strict';
+  const read = id => document.getElementById(id);
+  const data = JSON.parse(read('observations').textContent);
+  const selector = read('budget');
+  const methods = ['lcm','prefix'];
+  if (!data.cap12 || !selector) return;
+  const number = (key,n) => { read(key).textContent = n; };
+  const selected = () => methods.find(method => read(method + '-pick').checked) || 'lcm';
+  const phase = (frequency,rate,folded) => frequency % rate + ' → ' + folded;
+  const range = arm => '0–' + arm.unique_prefix_max + ' Hz';
+  const unit = count => count === 1 ? '1 组' : count + ' 组';
+  function update() {
+    const caseInfo = data[selector.value];
+    if (!caseInfo) return;
+    for (const method of methods) {
+      const arm = caseInfo.arms[method];
+      number(method + '-range', range(arm));
+      number(method + '-rates', arm.rates.join(' + '));
+      number(method + '-sum', arm.cost);
+      number(method + '-lcm', arm.lcm);
+      number(method + '-pairs', arm.collision_pairs);
+    }
+    const better = caseInfo.gain;
+    const sumL = caseInfo.arms.lcm.cost;
+    const sumP = caseInfo.arms.prefix.cost;
+    let comparison = better === 0 ?
+      '前缀相同。这一档没有发现按前缀选的收益。' :
+      '按可分前缀选，多区分起始范围中的 ' + better + ' 个起始整数频率。';
+    if (better > 0 && sumL === sumP) comparison += ' 两种方案实际都用 ' + sumL + ' 次/秒。';
+    if (caseInfo.arms.lcm.collision_pairs === caseInfo.arms.prefix.collision_pairs)
+      comparison += ' 在 0–24 Hz 内，碰撞对数没有减少。';
+    number('comparison',comparison);
+    number('coverage','完整检查 ' + unit(caseInfo.legal_count) + '合法组合。');
+    number('work',caseInfo.work + ' 个签名单元；仅为预定义计量，不是运行时间。');
+    const arm = caseInfo.arms[selected()];
+    const c = arm.first_collision;
+    const witness = read('collision');
+    witness.hidden = c === null;
+    read('no-collision').hidden = c !== null;
+    number('selection', selected() === 'lcm' ? '按共同周期的证据' : '按最长可分前缀的证据');
+    if (c) {
+      number('collision-title',c.lower + ' Hz 和 ' + c.upper + ' Hz，竟在两路上都一样');
+      number('frequency-a',c.lower + ' Hz');
+      number('frequency-b',c.upper + ' Hz');
+      for (const i of [0,1]) {
+        const rate = arm.rates[i], k = c.signature[i];
+        number('rate-'+i,rate+' 次/秒');
+        number('low-'+i,phase(c.lower,rate,k));
+        number('high-'+i,phase(c.upper,rate,k));
+      }
+      number('earliest','这是扫描频率时第一个出现的重复指纹（' + c.signature.join('，') + '）。并不是之后的每个频率都相同。');
+    }
+    number('probe-command','python -B -m eureka_sampling probe 24 ' + arm.rates.join(' '));
+  }
+  selector.addEventListener('change',update);
+  for (const method of methods) read(method + '-pick').addEventListener('change',update);
+  selector.disabled = false;
+  for (const method of methods) read(method + '-pick').disabled = false;
+  update();
+})();
+</script>
+</body></html>

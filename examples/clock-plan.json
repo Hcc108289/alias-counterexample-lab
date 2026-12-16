@@ -1,0 +1,10 @@
+{
+  "schema": "eureka.plan.v1",
+  "seed": 47,
+  "cases": [
+    {"id":"cap12","split":"dev","rates":[2,3,4,5,6,7],"choose":2,"rate_budget":12,"U":24,"max_work":1000},
+    {"id":"cap11","split":"dev","rates":[2,3,4,5,6,7],"choose":2,"rate_budget":11,"U":24,"max_work":1000},
+    {"id":"cap5","split":"dev","rates":[2,3,4,5,6,7],"choose":2,"rate_budget":5,"U":24,"max_work":1000},
+    {"id":"public-check","split":"holdout","rates":[2,3],"choose":2,"rate_budget":5,"U":8,"max_work":100}
+  ]
+}
